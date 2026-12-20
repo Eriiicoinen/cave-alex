@@ -226,7 +226,7 @@ function ExportCard() {
     })
     download(`ma-cave-${day}.csv`, 'text/csv;charset=utf-8',
       '﻿' + [head, ...rows].map((r) => r.map(esc).join(';')).join('\n')
-      + '\n\nJournal\n' + [['Date', 'Vin', 'Sortie', 'Plat', 'Note', 'Coup de cœur', 'Commentaire'], ...out].map((r) => r.map(esc).join(';')).join('\n'))
+      + '\n\nJournal\n' + [['Date', 'Vin', 'Sortie', 'Plat', 'Note /20', 'Coup de cœur', 'Commentaire'], ...out].map((r) => r.map(esc).join(';')).join('\n'))
   }
   const json = () => {
     const { racks, wines, bottles, movements, wishes } = cave

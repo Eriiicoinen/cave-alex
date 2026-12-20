@@ -2,7 +2,7 @@ import { ChefHat, ChevronLeft, Lock, MoveRight, Pencil, Plus, Trash2 } from 'luc
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useCave } from '../App'
-import { ColorDot, GardePill, Spinner, Stars, WineThumb } from '../components/bits'
+import { ColorDot, GardePill, Spinner, Note, WineThumb } from '../components/bits'
 import Sheet from '../components/Sheet'
 import ShelfPicker from '../components/ShelfPicker'
 import TakeOutSheet, { RateForm, TastingSummary } from '../components/TakeOut'
@@ -191,7 +191,7 @@ export default function WineDetail() {
                 {m.dish && <> avec <em>{m.dish}</em></>}
                 {m.kind === 'out' && m.reason === 'bue' && (
                   <button className="link-row inline" onClick={() => setRating(m)}>
-                    {m.rating ? <Stars value={m.rating} size={14} /> : <span className="small">Noter</span>}{m.favorite && ' ❤️'}
+                    {m.rating ? <Note value={m.rating} size="sm" /> : <span className="small">Noter</span>}{m.favorite && ' ❤️'}
                   </button>
                 )}
                 {m.comment && <div className="small muted">« {m.comment} »</div>}

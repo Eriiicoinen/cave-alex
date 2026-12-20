@@ -50,7 +50,7 @@ export function badges(movements: Movement[], wines: Wine[]): Badge[] {
   const countries = new Set(drunk.map((d) => norm(d.w.country)))
   const patient = drunk.some((d) => d.w.vintage && d.date.getFullYear() - d.w.vintage >= 10)
   const atPeak = drunk.filter((d) => garde(d.w, d.date.getFullYear()) === 'apogee').length
-  const sommelier = drunk.filter((d) => d.m.rating === 5 && d.m.dish).length
+  const sommelier = drunk.filter((d) => (d.m.rating ?? 0) >= 18 && d.m.dish).length
   const entries = movements.filter((m) => m.kind === 'in').reduce((n, m) => n + m.quantity, 0)
   const hearts = movements.filter((m) => m.favorite).length
   const festive = drunk.some((d) => d.w.color === 'bulles' && d.date.getMonth() === 11)
@@ -63,7 +63,7 @@ export function badges(movements: Movement[], wines: Wine[]): Badge[] {
     { id: 'arc', emoji: '🌈', title: 'Arc-en-ciel', how: 'Boire un rouge, un blanc, un rosé, des bulles et un doux', done: ['rouge', 'blanc', 'rosé', 'bulles', 'doux'].every((c) => colors.has(c as Wine['color'])), progress: `${['rouge', 'blanc', 'rosé', 'bulles', 'doux'].filter((c) => colors.has(c as Wine['color'])).length}/5` },
     { id: 'patient', emoji: '⏳', title: 'Patient', how: 'Boire une bouteille de plus de 10 ans', done: patient },
     { id: 'apogee', emoji: '🎯', title: 'Pile à l\'apogée', how: 'Boire 5 bouteilles à leur apogée', done: atPeak >= 5, progress: `${Math.min(atPeak, 5)}/5` },
-    { id: 'sommelier', emoji: '🏅', title: 'Sommelier', how: '5 accords mets-vins notés 5/5', done: sommelier >= 5, progress: `${Math.min(sommelier, 5)}/5` },
+    { id: 'sommelier', emoji: '🏅', title: 'Sommelier', how: '5 accords mets-vins notés 18/20 ou plus', done: sommelier >= 5, progress: `${Math.min(sommelier, 5)}/5` },
     { id: 'coeur', emoji: '❤️', title: 'Coup de foudre', how: 'Avoir 3 coups de cœur', done: hearts >= 3, progress: `${Math.min(hearts, 3)}/3` },
     { id: 'voyage', emoji: '✈️', title: 'Globe-trotter', how: 'Boire des vins de 3 pays', done: countries.size >= 3, progress: `${Math.min(countries.size, 3)}/3` },
     { id: 'fete', emoji: '🎄', title: 'Bulles de fête', how: 'Ouvrir des bulles en décembre', done: festive },

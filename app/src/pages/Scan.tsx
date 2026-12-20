@@ -3,7 +3,7 @@ import Batch from '../components/Batch'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCave } from '../App'
-import { CameraButton, Chips, ColorDot, Spinner, Stars, WineThumb } from '../components/bits'
+import { CameraButton, Chips, ColorDot, NotePicker, Spinner, WineThumb } from '../components/bits'
 import ShelfPicker from '../components/ShelfPicker'
 import TakeOutSheet from '../components/TakeOut'
 import { useToast } from '../components/Toast'
@@ -256,8 +256,8 @@ function ShopVerdict({ draft, image, onReset }: { draft: WineFields; image: Blob
   const lines: { emoji: string; text: string }[] = []
   if (owned) lines.push({ emoji: '📦', text: `Tu en as déjà ${owned} bouteille${owned > 1 ? 's' : ''} (${similar.map((c) => c.wine.vintage ?? 'NM').join(', ')}).` })
   else lines.push({ emoji: '✨', text: 'Tu ne l\'as pas en cave.' })
-  if (best) lines.push({ emoji: (best.rating ?? 0) >= 4 ? '😍' : (best.rating ?? 0) <= 2 ? '😕' : '🙂', text: `Tu l'as noté ${best.rating}/5${best.dish ? ` avec ${best.dish}` : ''}${best.comment ? ` : « ${best.comment} »` : ''}.` })
-  if (tasted) lines.push({ emoji: '📝', text: `Goûté ailleurs, noté ${tasted.rating}/5.` })
+  if (best) lines.push({ emoji: (best.rating ?? 0) >= 16 ? '😍' : (best.rating ?? 0) <= 9 ? '😕' : '🙂', text: `Tu l'as noté ${best.rating}/20${best.dish ? ` avec ${best.dish}` : ''}${best.comment ? ` : « ${best.comment} »` : ''}.` })
+  if (tasted) lines.push({ emoji: '📝', text: `Goûté ailleurs, noté ${tasted.rating}/20.` })
   if (region && !regionInCellar) lines.push({ emoji: '🗺️', text: `Aucun ${region} en cave : bonne idée pour varier.` })
   if (drunk.length >= 4) {
     const share = drunkColor / drunk.length
@@ -345,7 +345,7 @@ function Elsewhere({ draft, image, onReset }: { draft: WineFields; image: Blob |
       <section className="card stack">
         <div className="row"><ColorDot color={draft.color} big /><h2>{wineTitle(draft)}</h2></div>
         {draft.producer && <p className="muted" style={{ margin: 0 }}>{draft.producer}</p>}
-        <Stars value={rating} onChange={setRating} />
+        <NotePicker value={rating} onChange={setRating} />
         <input placeholder="Où ? (restaurant, chez Paul…)" value={where} onChange={(e) => setWhere(e.target.value)} />
         <textarea rows={2} placeholder="Tes impressions" value={comment} onChange={(e) => setComment(e.target.value)} />
         <button className="btn primary" disabled={busy} onClick={() => void save()}>Enregistrer</button>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCave } from '../App'
-import { Stars, WineThumb } from '../components/bits'
+import { Note, WineThumb } from '../components/bits'
 import { COLORS, wineTitle, type WineColor } from '../lib/cellar'
 import { drunkList, regionOf } from '../lib/fun'
 import { BackLink } from './Explore'
@@ -20,7 +20,7 @@ export default function Bilan() {
   const regions = count(drunk.map((d) => regionOf(d.w) ?? d.w.region).filter(Boolean) as string[])
   const months = count(drunk.map((d) => d.date.toLocaleDateString('fr-FR', { month: 'long' })))
   const best = [...drunk].filter((d) => d.m.rating).sort((a, b) => (b.m.rating ?? 0) - (a.m.rating ?? 0) || +b.m.favorite - +a.m.favorite)[0]
-  const pairing = drunk.filter((d) => d.m.dish && (d.m.rating ?? 0) >= 4).sort((a, b) => (b.m.rating ?? 0) - (a.m.rating ?? 0))[0]
+  const pairing = drunk.filter((d) => d.m.dish && (d.m.rating ?? 0) >= 16).sort((a, b) => (b.m.rating ?? 0) - (a.m.rating ?? 0))[0]
   const oldest = [...drunk].filter((d) => d.w.vintage).sort((a, b) => (a.w.vintage ?? 0) - (b.w.vintage ?? 0))[0]
   const liters = drunk.reduce((n, d) => n + d.w.volume_cl, 0) / 100
 
@@ -42,7 +42,7 @@ export default function Bilan() {
             <section className="wcard w5">
               <span>Ta meilleure bouteille</span>
               <Link to={`/vin/${best.w.id}`} className="row"><WineThumb wine={best.w} size={56} /><strong>{wineTitle(best.w)}</strong></Link>
-              <Stars value={best.m.rating} size={18} />
+              <Note value={best.m.rating} size="lg" />
             </section>
           )}
           {pairing && <section className="wcard w3"><span>Ton plus bel accord</span><strong>{wineTitle(pairing.w)}</strong><span>avec {pairing.m.dish}</span></section>}

@@ -1,18 +1,31 @@
-import { Camera, Heart, Star } from 'lucide-react'
+import { Camera, Heart } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import type { Wine, WineColor } from '../lib/cellar'
 import { GARDE, garde } from '../lib/garde'
+import { haptic } from '../lib/haptics'
 
-export function Stars({ value, onChange, size = 28 }: { value: number | null; onChange?: (n: number) => void; size?: number }) {
+/** Note de dégustation sur 20, affichée « 16/20 ». */
+export function Note({ value, size = 'md' }: { value: number | null | undefined; size?: 'sm' | 'md' | 'lg' }) {
+  if (value == null) return null
+  const tier = value >= 16 ? ' top' : value >= 12 ? ' mid' : ' low'
+  return <span className={`note20 n-${size}${tier}`} aria-label={`${value} sur 20`}>{value}<small>/20</small></span>
+}
+
+/** Saisie au pouce : une grille de 1 à 20, un seul tap donne la note ; retoucher la même l'efface. */
+export function NotePicker({ value, onChange }: { value: number | null; onChange: (n: number | null) => void }) {
   return (
-    <div className="stars" role={onChange ? 'radiogroup' : undefined} aria-label={`Note ${value ?? 0} sur 5`}>
-      {[1, 2, 3, 4, 5].map((n) => {
-        const on = (value ?? 0) >= n
-        const icon = <Star size={size} fill={on ? 'currentColor' : 'none'} strokeWidth={1.8} />
-        return onChange
-          ? <button key={n} type="button" className={`star${on ? ' on' : ''}`} aria-label={`${n} étoile${n > 1 ? 's' : ''}`} onClick={() => onChange(n)}>{icon}</button>
-          : <span key={n} className={`star${on ? ' on' : ''}`}>{icon}</span>
-      })}
+    <div className="note-pick">
+      <div className="note-pick-head">
+        <span className="field-title">Ma note</span>
+        {value != null ? <Note value={value} size="lg" /> : <span className="muted small">touche un chiffre</span>}
+      </div>
+      <div className="note-grid" role="radiogroup" aria-label="Note sur 20">
+        {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} sur 20`}
+            className={value === n ? 'on' : value != null && n < value ? 'under' : ''}
+            onClick={() => { haptic(); onChange(value === n ? null : n) }}>{n}</button>
+        ))}
+      </div>
     </div>
   )
 }

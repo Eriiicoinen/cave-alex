@@ -80,7 +80,7 @@ export default function CellarPage() {
   }
 
   const wineById = useMemo(() => new Map(wines.map((w) => [w.id, w])), [wines])
-  const hearts = useMemo(() => new Set(movements.filter((m) => m.favorite || m.rating === 5).map((m) => m.wine_id)), [movements])
+  const hearts = useMemo(() => new Set(movements.filter((m) => m.favorite || (m.rating ?? 0) >= 18).map((m) => m.wine_id)), [movements])
 
   const visibleWine = (w: Wine) => {
     if (!matchesQuery(w, q)) return false

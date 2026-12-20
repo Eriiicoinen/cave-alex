@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCave } from '../App'
 import { STANDALONE } from '../lib/supabase'
-import { Stars } from '../components/bits'
+import { Note } from '../components/bits'
 import { useToast } from '../components/Toast'
 import { sendToShopping } from '../lib/ai'
 import { addWish, deleteWish, updateWish, wineTitle, type Wish, type WishSource } from '../lib/cellar'
@@ -20,7 +20,7 @@ export default function Shopping() {
 
   // Vins finis que j'ai aimés ou marqués « à racheter », qui ne sont plus en cave
   const inStock = new Set(bottles.map((b) => b.wine_id))
-  const rebuyIds = new Set(movements.filter((m) => m.rebuy || (m.rating ?? 0) >= 4 || m.favorite).map((m) => m.wine_id))
+  const rebuyIds = new Set(movements.filter((m) => m.rebuy || (m.rating ?? 0) >= 16 || m.favorite).map((m) => m.wine_id))
   const wished = new Set(wishes.map((w) => w.wine_id).filter(Boolean))
   const rebuy = wines.filter((w) => rebuyIds.has(w.id) && !inStock.has(w.id) && !wished.has(w.id))
 
@@ -84,7 +84,7 @@ export default function Shopping() {
                 <li key={w.id} className="wish">
                   <i className={`dot c-${w.color}`} />
                   <span className="grow"><Link to={`/vin/${w.id}`}>{wineTitle(w)}</Link>{w.producer && <span className="muted small"> · {w.producer}</span>}</span>
-                  {best && <Stars value={best.rating} size={12} />}
+                  {best && <Note value={best.rating} size="sm" />}
                   <button className="btn ghost small-btn" onClick={() => void addWish(householdId, { name: wineTitle(w), color: w.color, source: 'racheter', wine_id: w.id, why: w.producer }).then(reload)}>+ Liste</button>
                 </li>
               )
@@ -102,7 +102,7 @@ export default function Shopping() {
                 <input type="checkbox" checked={false} onChange={() => void toggle(w)} aria-label={`Acheté : ${w.name}`} />
                 <span className="grow">
                   {w.color && <i className={`dot c-${w.color}`} />} {w.name}
-                  <span className="muted small block">{SOURCE[w.source]}{w.why ? ` · ${w.why}` : ''}{w.rating ? ` · ${'★'.repeat(w.rating)}` : ''}</span>
+                  <span className="muted small block">{SOURCE[w.source]}{w.why ? ` · ${w.why}` : ''}{w.rating ? ` · ${w.rating}/20` : ''}</span>
                 </span>
                 <button className="btn ghost icon" aria-label="Supprimer" onClick={() => void remove(w)}><Trash2 size={16} /></button>
               </li>

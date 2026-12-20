@@ -2,7 +2,7 @@ import { Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCave } from '../App'
-import { Stars, WineThumb } from '../components/bits'
+import { Note, WineThumb } from '../components/bits'
 import Sheet from '../components/Sheet'
 import { RateForm, TastingSummary } from '../components/TakeOut'
 import { REASONS, wineTitle, type Movement, type Wine } from '../lib/cellar'
@@ -15,7 +15,7 @@ type Entry =
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
 async function shareHeart(e: Extract<Entry, { kind: 'cave' }>) {
-  const text = `❤️ Coup de cœur : ${wineTitle(e.w)}${e.w.producer ? ` (${e.w.producer})` : ''}${e.m.rating ? ` · ${'★'.repeat(e.m.rating)}` : ''}${e.m.dish ? `\nAvec ${e.m.dish}` : ''}${e.m.comment ? `\n« ${e.m.comment} »` : ''}`
+  const text = `❤️ Coup de cœur : ${wineTitle(e.w)}${e.w.producer ? ` (${e.w.producer})` : ''}${e.m.rating ? ` · ${e.m.rating}/20` : ''}${e.m.dish ? `\nAvec ${e.m.dish}` : ''}${e.m.comment ? `\n« ${e.m.comment} »` : ''}`
   try {
     if (navigator.share) await navigator.share({ text })
     else { await navigator.clipboard.writeText(text); alert('Copié : colle-le dans un message.') }
@@ -37,7 +37,7 @@ export default function Journal() {
       kind: 'ailleurs' as const, at: x.created_at, id: x.id, name: x.name, rating: x.rating, comment: x.comment, where: x.where_tasted, label: x.label_url, color: x.color,
     })),
   ].sort((a, b) => b.at.localeCompare(a.at))
-  const hearts = entries.filter((e): e is Extract<Entry, { kind: 'cave' }> => e.kind === 'cave' && (e.m.favorite || e.m.rating === 5))
+  const hearts = entries.filter((e): e is Extract<Entry, { kind: 'cave' }> => e.kind === 'cave' && (e.m.favorite || (e.m.rating ?? 0) >= 18))
 
   return (
     <div className="page">
@@ -56,7 +56,7 @@ export default function Journal() {
                 <Link to={`/vin/${e.w.id}`}><WineThumb wine={e.w} size={120} /></Link>
                 <div className="stack" style={{ gap: 4 }}>
                   <strong>{wineTitle(e.w)}</strong>
-                  {e.m.rating && <Stars value={e.m.rating} size={14} />}
+                  <Note value={e.m.rating} size="sm" />
                   <span className="muted small">{fmt(e.at)}{e.m.dish ? ` · ${e.m.dish}` : ''}</span>
                   {e.m.comment && <span className="small">« {e.m.comment} »</span>}
                   <TastingSummary m={e.m} />
@@ -80,7 +80,7 @@ export default function Journal() {
                   <TastingSummary m={e.m} />
                 </div>
                 {e.m.reason === 'bue' && (
-                  <button className="link-row inline" onClick={() => setRating(e.m)}>{e.m.rating ? <Stars value={e.m.rating} size={14} /> : <span className="small">Noter</span>}</button>
+                  <button className="link-row inline" onClick={() => setRating(e.m)}>{e.m.rating ? <Note value={e.m.rating} size="sm" /> : <span className="small">Noter</span>}</button>
                 )}
               </div>
             </li>
@@ -93,7 +93,7 @@ export default function Journal() {
                   <span className="wine-name">{e.name}</span>
                   {e.comment && <div className="small muted">« {e.comment} »</div>}
                 </div>
-                {e.rating && <Stars value={e.rating} size={14} />}
+                <Note value={e.rating} size="sm" />
               </div>
             </li>
           ))}

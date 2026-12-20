@@ -3,23 +3,23 @@ import { useCave } from '../App'
 import type { Movement, Wine } from '../lib/cellar'
 import { norm } from '../lib/match'
 import { familyOf, structureText } from '../lib/tasting'
-import { Stars } from './bits'
+import { Note } from './bits'
 
 type Row = { m: Movement; w: Wine; age: number | null }
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 
 /** Courbe note / âge du vin au moment de la dégustation : quand ce vin était-il à son meilleur ? */
-function AgeChart({ rows, metric }: { rows: Row[]; metric: 'score' | 'rating' }) {
-  const pts = rows.filter((r) => r.age != null && (metric === 'score' ? r.m.score : r.m.rating) != null)
-    .map((r) => ({ x: r.age!, y: Number(metric === 'score' ? r.m.score : r.m.rating), r }))
+function AgeChart({ rows }: { rows: Row[] }) {
+  const pts = rows.filter((r) => r.age != null && r.m.rating != null)
+    .map((r) => ({ x: r.age!, y: Number(r.m.rating), r }))
     .sort((a, b) => a.x - b.x)
   if (pts.length < 2) return null
   const W = 320, H = 140, P = { l: 34, r: 12, t: 12, b: 24 }
-  const [lo, hi] = metric === 'score' ? [Math.min(80, ...pts.map((p) => p.y)) - 2, 100] : [0.5, 5.5]
+  const lo = Math.min(10, ...pts.map((p) => p.y)) - 1, hi = 20.5
   const minX = Math.min(...pts.map((p) => p.x)), maxX = Math.max(minX + 1, ...pts.map((p) => p.x))
   const x = (v: number) => P.l + ((v - minX) / (maxX - minX)) * (W - P.l - P.r)
   const y = (v: number) => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b)
-  const yTicks = metric === 'score' ? [Math.ceil(lo / 5) * 5, 90, 100].filter((v, i, a) => a.indexOf(v) === i && v >= lo) : [1, 3, 5]
+  const yTicks = [5, 10, 15, 20].filter((v) => v >= lo)
   const best = pts.reduce((a, b) => (b.y > a.y ? b : a))
   return (
     <figure className="age-chart" style={{ margin: 0 }}>
@@ -27,7 +27,7 @@ function AgeChart({ rows, metric }: { rows: Row[]; metric: 'score' | 'rating' })
         {yTicks.map((v) => (
           <g key={v}>
             <line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" />
-            <text x={P.l - 6} y={y(v)} className="axis" textAnchor="end" dominantBaseline="middle">{metric === 'score' ? v : `${v}★`}</text>
+            <text x={P.l - 6} y={y(v)} className="axis" textAnchor="end" dominantBaseline="middle">{v}</text>
           </g>
         ))}
         <text x={x(minX)} y={H - 4} className="axis" textAnchor="start">{minX} an{minX > 1 ? 's' : ''}</text>
@@ -35,7 +35,7 @@ function AgeChart({ rows, metric }: { rows: Row[]; metric: 'score' | 'rating' })
         <polyline points={pts.map((p) => `${x(p.x)},${y(p.y)}`).join(' ')} className="line" />
         {pts.map((p) => (
           <circle key={p.r.m.id} cx={x(p.x)} cy={y(p.y)} r={p === best ? 6 : 4.5} className={`pt c-${p.r.w.color}`}>
-            <title>{`${p.r.w.vintage ?? 'NM'} bu le ${fmt(p.r.m.at)}, à ${p.x} ans : ${metric === 'score' ? `${p.y}/100` : `${p.y}/5`}`}</title>
+            <title>{`${p.r.w.vintage ?? 'NM'} bu le ${fmt(p.r.m.at)}, à ${p.x} ans : ${p.y}/20`}</title>
           </circle>
         ))}
       </svg>
@@ -51,7 +51,7 @@ export default function TastingCompare({ wine }: { wine: Wine }) {
   const family = wines.filter((w) => w.id === wine.id || (key(w) === key(wine) && (w.producer || w.cuvee)))
   const byId = new Map(family.map((w) => [w.id, w]))
   const rows: Row[] = movements
-    .filter((m) => m.kind === 'out' && m.reason === 'bue' && byId.has(m.wine_id) && (m.rating || m.score || m.aromas?.length || m.structure))
+    .filter((m) => m.kind === 'out' && m.reason === 'bue' && byId.has(m.wine_id) && (m.rating || m.aromas?.length || m.structure))
     .map((m) => {
       const w = byId.get(m.wine_id)!
       return { m, w, age: w.vintage ? new Date(m.at).getFullYear() - w.vintage : null }
@@ -59,7 +59,6 @@ export default function TastingCompare({ wine }: { wine: Wine }) {
     .sort((a, b) => a.m.at.localeCompare(b.m.at))
   if (rows.length < 2) return null
   const vintages = new Set(rows.map((r) => r.w.vintage))
-  const metric = rows.filter((r) => r.m.score != null && r.age != null).length >= 2 ? 'score' : 'rating'
 
   return (
     <section className="card stack">
@@ -67,7 +66,7 @@ export default function TastingCompare({ wine }: { wine: Wine }) {
       <p className="muted small" style={{ margin: 0 }}>
         {rows.length} dégustations{vintages.size > 1 ? `, ${vintages.size} millésimes` : ''}, de la plus ancienne à la plus récente.
       </p>
-      <AgeChart rows={rows} metric={metric} />
+      <AgeChart rows={rows} />
       <div className="compare-scroll">
         <table className="compare">
           <thead>
@@ -83,7 +82,7 @@ export default function TastingCompare({ wine }: { wine: Wine }) {
             </tr>
             <tr>
               <th scope="row">Note</th>
-              {rows.map((r) => <td key={r.m.id}>{r.m.score != null ? <strong className="score">{r.m.score}/100</strong> : null}{r.m.rating ? <Stars value={r.m.rating} size={12} /> : null}{r.m.favorite ? ' ❤️' : ''}</td>)}
+              {rows.map((r) => <td key={r.m.id}><Note value={r.m.rating} size="sm" />{r.m.favorite ? ' ❤️' : ''}</td>)}
             </tr>
             <tr>
               <th scope="row">Arômes</th>

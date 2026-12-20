@@ -5,27 +5,26 @@ import { placeOf, rateMovement, REASONS, takeOut, undoTakeOut, uploadLabel, wine
 import { AROMA_FAMILIES, familyOf, STRUCTURE, structureText } from '../lib/tasting'
 import { haptic } from '../lib/haptics'
 import { mealsOn, type Meal } from '../lib/menu'
-import { CameraButton, Chips, HeartToggle, Stars } from './bits'
+import { CameraButton, Chips, HeartToggle, NotePicker } from './bits'
 import Sheet from './Sheet'
 import { useToast } from './Toast'
 
-type Rated = Pick<Movement, 'id' | 'rating' | 'favorite' | 'rebuy' | 'comment'> & Partial<Pick<Movement, 'score' | 'aromas' | 'structure' | 'photo_url'>>
+type Rated = Pick<Movement, 'id' | 'rating' | 'favorite' | 'rebuy' | 'comment'> & Partial<Pick<Movement, 'aromas' | 'structure' | 'photo_url'>>
 
-/** Note après dégustation : étoiles, coup de cœur, à racheter, commentaire (dictée vocale du clavier) ; et, si on veut, la fiche détaillée. */
+/** Note après dégustation : note sur 20, coup de cœur, à racheter, commentaire (dictée vocale du clavier) ; et, si on veut, la fiche détaillée. */
 export function RateForm({ movement, onDone, compact, color }: { movement: Rated; onDone: () => void; compact?: boolean; color?: WineColor }) {
   const { householdId } = useCave()
   const [rating, setRating] = useState(movement.rating)
   const [favorite, setFavorite] = useState(movement.favorite)
   const [rebuy, setRebuy] = useState(movement.rebuy)
   const [comment, setComment] = useState(movement.comment ?? '')
-  const [score, setScore] = useState<number | null>(movement.score ?? null)
   const [aromas, setAromas] = useState<string[]>(movement.aromas ?? [])
   const [structure, setStructure] = useState<Structure>(movement.structure ?? {})
   const [photo, setPhoto] = useState<{ url: string; file?: File } | null>(movement.photo_url ? { url: movement.photo_url } : null)
-  const [detail, setDetail] = useState(!!(movement.score || movement.aromas?.length || movement.structure || movement.photo_url))
+  const [detail, setDetail] = useState(!!(movement.aromas?.length || movement.structure || movement.photo_url))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const hasDetail = score != null || aromas.length > 0 || Object.keys(structure).length > 0 || !!photo
+  const hasDetail = aromas.length > 0 || Object.keys(structure).length > 0 || !!photo
   async function save() {
     setBusy(true)
     try {
@@ -33,7 +32,7 @@ export function RateForm({ movement, onDone, compact, color }: { movement: Rated
       if (photo?.file) photo_url = await uploadLabel(householdId, 'degustations', photo.file)
       await rateMovement(movement.id, {
         rating, favorite, rebuy, comment: comment.trim() || null,
-        score, aromas, structure: Object.keys(structure).length ? structure : null, photo_url,
+        aromas, structure: Object.keys(structure).length ? structure : null, photo_url,
       })
       haptic()
       onDone()
@@ -41,14 +40,14 @@ export function RateForm({ movement, onDone, compact, color }: { movement: Rated
   }
   return (
     <div className="stack">
-      <Stars value={rating} onChange={setRating} />
+      <NotePicker value={rating} onChange={setRating} />
       <div className="chips wrap">
         <HeartToggle on={favorite} onChange={setFavorite} />
         <button type="button" className={`chip${rebuy ? ' on' : ''}`} aria-pressed={rebuy} onClick={() => setRebuy(!rebuy)}>🔁 À racheter</button>
       </div>
       {!compact && <textarea rows={2} placeholder="Tes impressions (le micro du clavier marche très bien)" value={comment} onChange={(e) => setComment(e.target.value)} />}
       {!compact && (detail
-        ? <TastingDetail color={color} score={score} setScore={setScore} aromas={aromas} setAromas={setAromas}
+        ? <TastingDetail color={color} aromas={aromas} setAromas={setAromas}
             structure={structure} setStructure={setStructure} photo={photo} setPhoto={setPhoto} />
         : <button type="button" className="btn ghost" onClick={() => setDetail(true)}>👃 Fiche de dégustation détaillée</button>)}
       <button className="btn primary" disabled={busy || (!rating && !favorite && !rebuy && !comment.trim() && !hasDetail)} onClick={() => void save()}>{busy ? '…' : 'Enregistrer'}</button>
@@ -57,10 +56,9 @@ export function RateForm({ movement, onDone, compact, color }: { movement: Rated
   )
 }
 
-/** Arômes (par famille), structure en bouche, note sur 100 et photo du moment. */
-function TastingDetail({ color, score, setScore, aromas, setAromas, structure, setStructure, photo, setPhoto }: {
+/** Arômes (par famille), structure en bouche et photo du moment. */
+function TastingDetail({ color, aromas, setAromas, structure, setStructure, photo, setPhoto }: {
   color?: WineColor
-  score: number | null; setScore: (n: number | null) => void
   aromas: string[]; setAromas: (a: string[]) => void
   structure: Structure; setStructure: (s: Structure) => void
   photo: { url: string; file?: File } | null; setPhoto: (p: { url: string; file?: File } | null) => void
@@ -106,13 +104,6 @@ function TastingDetail({ color, score, setScore, aromas, setAromas, structure, s
             <span className="muted small">{structure[c.key] ? (structure[c.key]! <= 2 ? c.low : structure[c.key]! >= 4 ? c.high : 'moyen') : ''}</span>
           </div>
         ))}
-      </div>
-
-      <span className="field-title">Note sur 100 {score != null ? <strong>· {score}</strong> : <span className="muted small">(glisse pour noter)</span>}</span>
-      <div className="row">
-        <input type="range" min={70} max={100} step={1} value={score ?? 88} className={`grow score-range${score == null ? " unset" : ""}`} aria-label="Note sur 100"
-          onChange={(e) => setScore(Number(e.target.value))} />
-        {score != null && <button type="button" className="btn ghost small-btn" onClick={() => setScore(null)}>Effacer</button>}
       </div>
 
       <span className="field-title">Photo du moment</span>
@@ -256,15 +247,14 @@ export default function TakeOutSheet({ wine, bottle: initial, meal: initialMeal,
 }
 
 /** Résumé d'une fiche de dégustation détaillée (journal, fiche du vin). */
-export function TastingSummary({ m }: { m: Pick<Movement, 'score' | 'aromas' | 'structure' | 'photo_url'> }) {
+export function TastingSummary({ m }: { m: Pick<Movement, 'aromas' | 'structure' | 'photo_url'> }) {
   const s = structureText(m.structure)
-  if (!m.score && !m.aromas?.length && !s && !m.photo_url) return null
+  if (!m.aromas?.length && !s && !m.photo_url) return null
   return (
     <div className="tasting-summary small">
       {m.photo_url && <a href={m.photo_url} target="_blank" rel="noreferrer"><img src={m.photo_url} alt="Photo de la dégustation" className="thumb" /></a>}
       <div className="grow">
-        {m.score != null && <strong className="score">{m.score}/100</strong>}
-        {m.aromas?.length > 0 && <span> {m.aromas.map((a) => `${familyOf(a)?.emoji ?? ''} ${a}`).join(' · ')}</span>}
+        {m.aromas?.length > 0 && <span>{m.aromas.map((a) => `${familyOf(a)?.emoji ?? ''} ${a}`).join(' · ')}</span>}
         {s && <div className="muted">{s}</div>}
       </div>
     </div>
