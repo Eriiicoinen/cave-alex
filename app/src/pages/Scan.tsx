@@ -241,9 +241,9 @@ function ShopVerdict({ draft, image, onReset }: { draft: WineFields; image: Blob
   const similar = candidates(draft, wines, 0.6)
   const owned = similar.reduce((n, c) => n + bottles.filter((b) => b.wine_id === c.wine.id).length, 0)
   const ids = new Set(similar.map((c) => c.wine.id))
-  const ratings = movements.filter((m) => ids.has(m.wine_id) && m.rating)
+  const ratings = movements.filter((m) => ids.has(m.wine_id) && m.rating != null)
   const best = ratings.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0]
-  const tasted = wishes.find((w) => w.source === 'ailleurs' && w.rating && similar.length === 0 && w.name.toLowerCase().includes((draft.appellation ?? '###').toLowerCase()))
+  const tasted = wishes.find((w) => w.source === 'ailleurs' && w.rating != null && similar.length === 0 && w.name.toLowerCase().includes((draft.appellation ?? '###').toLowerCase()))
 
   // Équilibre : part de cette couleur en cave et dans ce que je bois
   const colorOf = new Map(wines.map((w) => [w.id, w.color]))

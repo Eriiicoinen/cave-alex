@@ -1,5 +1,5 @@
 import { Camera, Heart } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import type { Wine, WineColor } from '../lib/cellar'
 import { GARDE, garde } from '../lib/garde'
 import { haptic } from '../lib/haptics'
@@ -11,20 +11,35 @@ export function Note({ value, size = 'md' }: { value: number | null | undefined;
   return <span className={`note20 n-${size}${tier}`} aria-label={`${value} sur 20`}>{value}<small>/20</small></span>
 }
 
-/** Saisie au pouce : une grille de 1 à 20, un seul tap donne la note ; retoucher la même l'efface. */
+/** Saisie au pouce : curseur de 0 à 20 et boutons − / + pour ajuster d'un point sans viser. */
 export function NotePicker({ value, onChange }: { value: number | null; onChange: (n: number | null) => void }) {
+  const START = 14 // position du curseur tant que rien n'est noté
+  const shown = value ?? START
+  const set = (n: number) => {
+    const v = Math.max(0, Math.min(20, Math.round(n)))
+    if (v !== value) { haptic(8); onChange(v) }
+  }
   return (
     <div className="note-pick">
       <div className="note-pick-head">
         <span className="field-title">Ma note</span>
-        {value != null ? <Note value={value} size="lg" /> : <span className="muted small">touche un chiffre</span>}
+        {value != null
+          ? <span className="row" style={{ gap: 8 }}><Note value={value} size="lg" /><button type="button" className="btn ghost small-btn" onClick={() => onChange(null)}>Effacer</button></span>
+          : <span className="muted small">glisse, ou touche − / +</span>}
       </div>
-      <div className="note-grid" role="radiogroup" aria-label="Note sur 20">
-        {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} sur 20`}
-            className={value === n ? 'on' : value != null && n < value ? 'under' : ''}
-            onClick={() => { haptic(); onChange(value === n ? null : n) }}>{n}</button>
-        ))}
+      <div className="note-slider">
+        <button type="button" className="note-step" aria-label="Un point de moins" disabled={value === 0} onClick={() => set(shown - 1)}>−</button>
+        <div className="note-track">
+          <input type="range" min={0} max={20} step={1} value={shown} aria-label="Note sur 20"
+            aria-valuetext={value == null ? 'Pas encore noté' : `${value} sur 20`}
+            className={`note-range${value == null ? ' unset' : ''}`} style={{ '--p': `${shown * 5}%` } as CSSProperties}
+            onChange={(e) => set(Number(e.target.value))}
+            onPointerUp={(e) => { if (value == null) set(Number(e.currentTarget.value)) }} />
+          <div className="note-ticks" aria-hidden>
+            {[0, 5, 10, 15, 20].map((t) => <span key={t} style={{ left: `${t * 5}%` }}>{t}</span>)}
+          </div>
+        </div>
+        <button type="button" className="note-step" aria-label="Un point de plus" disabled={value === 20} onClick={() => set(shown + 1)}>+</button>
       </div>
     </div>
   )

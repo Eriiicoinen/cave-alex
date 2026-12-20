@@ -83,7 +83,7 @@ export function monthChallenge(movements: Movement[], wines: Wine[], now = new D
   const list: Challenge[] = [
     { emoji: '🗺️', title: 'Ouvre une bouteille d\'une région jamais goûtée', done: thisMonth.some((d) => { const r = regionOf(d.w); return !!r && !oldRegions.has(r) }) },
     { emoji: '🎯', title: 'Bois une bouteille à son apogée', done: thisMonth.some((d) => garde(d.w, now.getFullYear()) === 'apogee') },
-    { emoji: '🍽️', title: 'Note un accord avec un plat de ton menu', done: thisMonth.some((d) => d.m.rating && d.m.week_item_id) },
+    { emoji: '🍽️', title: 'Note un accord avec un plat de ton menu', done: thisMonth.some((d) => d.m.rating != null && d.m.week_item_id) },
     { emoji: '🫧', title: 'Ouvre des bulles sans attendre une occasion', done: thisMonth.some((d) => d.w.color === 'bulles') },
     { emoji: '🍋', title: 'Ose un blanc avec un plat où tu aurais mis du rouge', done: thisMonth.some((d) => d.w.color === 'blanc' && d.m.dish) },
     { emoji: '⏰', title: 'Sauve une bouteille qui arrive en fin de garde', done: thisMonth.some((d) => ['vite', 'passe'].includes(garde(d.w, now.getFullYear()))) },

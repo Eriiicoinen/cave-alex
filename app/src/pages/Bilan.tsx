@@ -19,7 +19,7 @@ export default function Bilan() {
   const colors = count(drunk.map((d) => d.w.color))
   const regions = count(drunk.map((d) => regionOf(d.w) ?? d.w.region).filter(Boolean) as string[])
   const months = count(drunk.map((d) => d.date.toLocaleDateString('fr-FR', { month: 'long' })))
-  const best = [...drunk].filter((d) => d.m.rating).sort((a, b) => (b.m.rating ?? 0) - (a.m.rating ?? 0) || +b.m.favorite - +a.m.favorite)[0]
+  const best = [...drunk].filter((d) => d.m.rating != null).sort((a, b) => (b.m.rating ?? 0) - (a.m.rating ?? 0) || +b.m.favorite - +a.m.favorite)[0]
   const pairing = drunk.filter((d) => d.m.dish && (d.m.rating ?? 0) >= 16).sort((a, b) => (b.m.rating ?? 0) - (a.m.rating ?? 0))[0]
   const oldest = [...drunk].filter((d) => d.w.vintage).sort((a, b) => (a.w.vintage ?? 0) - (b.w.vintage ?? 0))[0]
   const liters = drunk.reduce((n, d) => n + d.w.volume_cl, 0) / 100

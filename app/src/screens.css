@@ -40,10 +40,20 @@ textarea { resize: vertical; font: inherit; }
 .note20.n-lg { font-family: var(--font-display); font-size: 1.6rem; padding: 2px 12px; }
 .note-pick { display: flex; flex-direction: column; gap: 8px; }
 .note-pick-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-.note-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.note-grid button { min-height: 46px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.note-grid button.under { background: var(--accent-soft); border-color: transparent; }
-.note-grid button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); transform: scale(1.06); }
+.note-slider { display: flex; align-items: center; gap: 10px; }
+.note-step { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.note-step:active { background: var(--accent-soft); }
+.note-step:disabled { opacity: .35; }
+.note-track { flex: 1; min-width: 0; }
+.note-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 40px; margin: 0; background: transparent; touch-action: pan-y; cursor: pointer; }
+.note-range::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(to right, var(--accent) var(--p), var(--surface-2) var(--p)); }
+.note-range::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: var(--shadow-lg); }
+.note-range::-moz-range-track { height: 8px; border-radius: 999px; background: var(--surface-2); }
+.note-range::-moz-range-progress { height: 8px; border-radius: 999px; background: var(--accent); }
+.note-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: var(--shadow-lg); }
+.note-range.unset { opacity: .4; }
+.note-ticks { position: relative; height: 1.1em; margin: -6px 16px 0; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note-ticks span { position: absolute; transform: translateX(-50%); }
 
 .thumb { border-radius: 10px; object-fit: cover; flex: none; background: var(--surface-2); }
 .thumb.bottle { display: inline-block; position: relative; }

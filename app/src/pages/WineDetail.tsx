@@ -191,7 +191,7 @@ export default function WineDetail() {
                 {m.dish && <> avec <em>{m.dish}</em></>}
                 {m.kind === 'out' && m.reason === 'bue' && (
                   <button className="link-row inline" onClick={() => setRating(m)}>
-                    {m.rating ? <Note value={m.rating} size="sm" /> : <span className="small">Noter</span>}{m.favorite && ' ❤️'}
+                    {m.rating != null ? <Note value={m.rating} size="sm" /> : <span className="small">Noter</span>}{m.favorite && ' ❤️'}
                   </button>
                 )}
                 {m.comment && <div className="small muted">« {m.comment} »</div>}

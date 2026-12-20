@@ -15,7 +15,7 @@ type Entry =
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
 async function shareHeart(e: Extract<Entry, { kind: 'cave' }>) {
-  const text = `❤️ Coup de cœur : ${wineTitle(e.w)}${e.w.producer ? ` (${e.w.producer})` : ''}${e.m.rating ? ` · ${e.m.rating}/20` : ''}${e.m.dish ? `\nAvec ${e.m.dish}` : ''}${e.m.comment ? `\n« ${e.m.comment} »` : ''}`
+  const text = `❤️ Coup de cœur : ${wineTitle(e.w)}${e.w.producer ? ` (${e.w.producer})` : ''}${e.m.rating != null ? ` · ${e.m.rating}/20` : ''}${e.m.dish ? `\nAvec ${e.m.dish}` : ''}${e.m.comment ? `\n« ${e.m.comment} »` : ''}`
   try {
     if (navigator.share) await navigator.share({ text })
     else { await navigator.clipboard.writeText(text); alert('Copié : colle-le dans un message.') }
@@ -80,7 +80,7 @@ export default function Journal() {
                   <TastingSummary m={e.m} />
                 </div>
                 {e.m.reason === 'bue' && (
-                  <button className="link-row inline" onClick={() => setRating(e.m)}>{e.m.rating ? <Note value={e.m.rating} size="sm" /> : <span className="small">Noter</span>}</button>
+                  <button className="link-row inline" onClick={() => setRating(e.m)}>{e.m.rating != null ? <Note value={e.m.rating} size="sm" /> : <span className="small">Noter</span>}</button>
                 )}
               </div>
             </li>

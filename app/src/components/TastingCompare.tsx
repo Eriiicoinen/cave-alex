@@ -51,7 +51,7 @@ export default function TastingCompare({ wine }: { wine: Wine }) {
   const family = wines.filter((w) => w.id === wine.id || (key(w) === key(wine) && (w.producer || w.cuvee)))
   const byId = new Map(family.map((w) => [w.id, w]))
   const rows: Row[] = movements
-    .filter((m) => m.kind === 'out' && m.reason === 'bue' && byId.has(m.wine_id) && (m.rating || m.aromas?.length || m.structure))
+    .filter((m) => m.kind === 'out' && m.reason === 'bue' && byId.has(m.wine_id) && (m.rating != null || m.aromas?.length || m.structure))
     .map((m) => {
       const w = byId.get(m.wine_id)!
       return { m, w, age: w.vintage ? new Date(m.at).getFullYear() - w.vintage : null }

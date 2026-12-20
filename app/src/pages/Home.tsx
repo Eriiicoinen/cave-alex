@@ -85,7 +85,7 @@ export default function Home() {
 
   // ----- À noter
   const [dismissed, setDismissed] = useState<string[]>(() => load<string[]>('cave.rated.dismissed') ?? [])
-  const toRate = movements.find((m) => m.kind === 'out' && m.reason === 'bue' && !m.rating && !m.favorite
+  const toRate = movements.find((m) => m.kind === 'out' && m.reason === 'bue' && m.rating == null && !m.favorite
     && Date.now() - new Date(m.at).getTime() < 7 * 86400000 && !dismissed.includes(m.id))
   const [rating, setRating] = useState<Movement | null>(null)
   const dismiss = (id: string) => { const d = [...dismissed, id].slice(-50); setDismissed(d); store('cave.rated.dismissed', d) }

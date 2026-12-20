@@ -50,7 +50,7 @@ export function RateForm({ movement, onDone, compact, color }: { movement: Rated
         ? <TastingDetail color={color} aromas={aromas} setAromas={setAromas}
             structure={structure} setStructure={setStructure} photo={photo} setPhoto={setPhoto} />
         : <button type="button" className="btn ghost" onClick={() => setDetail(true)}>👃 Fiche de dégustation détaillée</button>)}
-      <button className="btn primary" disabled={busy || (!rating && !favorite && !rebuy && !comment.trim() && !hasDetail)} onClick={() => void save()}>{busy ? '…' : 'Enregistrer'}</button>
+      <button className="btn primary" disabled={busy || (rating == null && !favorite && !rebuy && !comment.trim() && !hasDetail)} onClick={() => void save()}>{busy ? '…' : 'Enregistrer'}</button>
       {error && <p className="error">{error}</p>}
     </div>
   )

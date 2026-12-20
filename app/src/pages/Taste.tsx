@@ -52,8 +52,8 @@ export default function TastePage() {
   const [busy, setBusy] = useState<'taste' | 'recos' | null>(null)
   const [error, setError] = useState('')
   const taste = prefs?.taste ?? null
-  const rated = movements.filter((m) => m.kind === 'out' && m.reason === 'bue' && (m.rating || m.score || m.favorite || m.rebuy || m.aromas?.length)).length
-    + wishes.filter((w) => w.source === 'ailleurs' && w.rating).length
+  const rated = movements.filter((m) => m.kind === 'out' && m.reason === 'bue' && (m.rating != null || m.score || m.favorite || m.rebuy || m.aromas?.length)).length
+    + wishes.filter((w) => w.source === 'ailleurs' && w.rating != null).length
   const fresh = rated - (prefs?.taste_count ?? 0)
   const b = budgetOf(prefs, wines, movements)
 

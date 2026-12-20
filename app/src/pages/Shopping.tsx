@@ -79,7 +79,7 @@ export default function Shopping() {
           <h2>🔁 À racheter</h2>
           <ul className="plain wish-list">
             {rebuy.map((w) => {
-              const best = movements.filter((m) => m.wine_id === w.id && m.rating).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0]
+              const best = movements.filter((m) => m.wine_id === w.id && m.rating != null).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0]
               return (
                 <li key={w.id} className="wish">
                   <i className={`dot c-${w.color}`} />
@@ -102,7 +102,7 @@ export default function Shopping() {
                 <input type="checkbox" checked={false} onChange={() => void toggle(w)} aria-label={`Acheté : ${w.name}`} />
                 <span className="grow">
                   {w.color && <i className={`dot c-${w.color}`} />} {w.name}
-                  <span className="muted small block">{SOURCE[w.source]}{w.why ? ` · ${w.why}` : ''}{w.rating ? ` · ${w.rating}/20` : ''}</span>
+                  <span className="muted small block">{SOURCE[w.source]}{w.why ? ` · ${w.why}` : ''}{w.rating != null ? ` · ${w.rating}/20` : ''}</span>
                 </span>
                 <button className="btn ghost icon" aria-label="Supprimer" onClick={() => void remove(w)}><Trash2 size={16} /></button>
               </li>
